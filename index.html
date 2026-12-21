@@ -69,7 +69,6 @@
   draw('polygon', { fill: '#ffd166', points: '150,8 156,26 175,26 160,37 166,55 150,44 134,55 140,37 125,26 144,26' });
   const tree = document.getElementById('tree');
   const button = document.getElementById('lights');
-  };
   for (let n = 0; n < 40; n++) {
     const flake = document.createElement('span');
     flake.className = 'flake';
@@ -86,7 +85,6 @@
   const song = [[E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1.5],[D,.5],[E,4],
     [F,1],[F,1],[F,1.5],[F,.5],[F,1],[E,1],[E,1],[E,.5],[E,.5],[G,1],[G,1],[F,1],[D,1],[C,4]];
   let audio, timers = [];
-  }
 function stop() {
   timers.forEach(clearTimeout); // cancel upcoming flashes
   timers = [];
