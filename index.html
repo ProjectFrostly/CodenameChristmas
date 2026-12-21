@@ -20,9 +20,6 @@
   button { font: 700 1rem Nunito, sans-serif; background: var(--berry); color: #fff; border: 0;
            border-radius: 99px; padding: 14px 28px; cursor: pointer; }
   button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
-  .lit i { animation: blink 1s ease-in-out infinite; }
-  .lit i:nth-child(even) { animation-delay: .5s; }
-  @keyframes blink { 50% { opacity: .25; } }
   .flake { position: fixed; top: -20px; pointer-events: none; animation: fall linear infinite; }
   @keyframes fall { to { transform: translateY(110vh); } }
   @media (prefers-reduced-motion: reduce) { .flake { display: none; } .lit .light { animation: none; } }
@@ -33,9 +30,8 @@
   <svg id="tree" viewBox="0 0 300 380" role="img" aria-label="Decorated Christmas tree"></svg>
   <h1>Merry Christmas</h1>
   <p id="message">Wishing you a warm, happy holiday with the people you love.</p>
-  <button id="lights">Turn off the lights</button>
+  <button id="lights">Turn on the lights</button>
 </main>
-  <audio controls loop src="Carol.mp3"></audio>
 <script>
   function draw(tag, attrs) {
     const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -73,8 +69,6 @@
   draw('polygon', { fill: '#ffd166', points: '150,8 156,26 175,26 160,37 166,55 150,44 134,55 140,37 125,26 144,26' });
   const tree = document.getElementById('tree');
   const button = document.getElementById('lights');
-    const on = tree.classList.toggle('lit');
-    button.textContent = on ? 'Turn off the lights' : 'Turn on the lights';
   };
   for (let n = 0; n < 40; n++) {
     const flake = document.createElement('span');
@@ -85,8 +79,14 @@
     flake.style.animationDuration = 6 + Math.random() * 8 + 's';
     flake.style.animationDelay = -Math.random() * 10 + 's';
     document.body.appendChild(flake);
-  let audio, timers = [];
+      }
 
+  // Jingle Bells chorus: [note frequency, beats]
+  const C = 262, D = 294, E = 330, F = 349, G = 392;
+  const song = [[E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1.5],[D,.5],[E,4],
+    [F,1],[F,1],[F,1.5],[F,.5],[F,1],[E,1],[E,1],[E,.5],[E,.5],[G,1],[G,1],[F,1],[D,1],[C,4]];
+  let audio, timers = [];
+  }
 function stop() {
   timers.forEach(clearTimeout); // cancel upcoming flashes
   timers = [];
