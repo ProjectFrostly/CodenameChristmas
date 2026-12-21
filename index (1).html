@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merry Christmas</title>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: dark; --night:#102447; --snow:#f5f9ff; --pine:#1f7a52; --berry:#d92d3f; --gold:#ffd166; }
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; background: var(--night); color: var(--snow); font-family: Nunito, sans-serif;
+         display: grid; place-items: center; text-align: center; padding: 24px; overflow-x: hidden; }
+  h1 { font: 700 clamp(3rem, 12vw, 6rem)/1 "Mountains of Christmas", cursive; }
+  p { font-size: 1.15rem; margin: 12px 0 24px; }
+  #tree { display: block; width: min(90vw, 380px); margin: 0 auto 16px; }
+  .light { fill: #8a8260; }
+  .lit .light { fill: #fff3a6; filter: drop-shadow(0 0 4px #ffd84d); animation: blink 1.4s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: .35; } }
+  button { font: 700 1rem Nunito, sans-serif; background: var(--berry); color: #fff; border: 0;
+           border-radius: 99px; padding: 14px 28px; cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .lit i { animation: blink 1s ease-in-out infinite; }
+  .lit i:nth-child(even) { animation-delay: .5s; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .flake { position: fixed; top: -20px; pointer-events: none; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh); } }
+  @media (prefers-reduced-motion: reduce) { .flake { display: none; } .lit .light { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <svg id="tree" class="lit" viewBox="0 0 300 380" role="img" aria-label="Decorated Christmas tree"></svg>
+  <h1>Merry Christmas</h1>
+  <p id="message">Wishing you a warm, happy holiday with the people you love.</p>
+  <button id="lights">Turn off the lights</button>
+</main>
+<script>
+  function draw(tag, attrs) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const key in attrs) el.setAttribute(key, attrs[key]);
+    document.getElementById('tree').appendChild(el);
+  }
+  // Half the width of the tree at height y
+  const half = y => (y - 30) * 0.42;
+  draw('rect', { x: 137, y: 340, width: 26, height: 36, fill: '#5a3b24' });
+  // Branches: jagged layers, drawn from the bottom up
+  for (let y = 350, k = 0; y > 70; y -= 34, k++) {
+    const w = half(y) + 6;
+    let points = `150,${y - 85}`;
+    for (let n = 0; n <= 12; n++) points += ` ${150 + w - (w * n) / 6},${y - (n % 2 ? 16 : 0)}`;
+    draw('polygon', { points, fill: k % 2 ? '#1d6b45' : '#175a3a' });
+  }
+  // Ornaments
+  const colors = ['#d92d3f', '#e8b830', '#cfd6e0'];
+  for (let y = 82, row = 0; y < 335; y += 32, row++) {
+    const w = half(y) - 6, count = 1 + Math.round(w / 34);
+    for (let n = 0; n < count; n++) {
+      const x = 150 - w + (2 * w * (n + 0.5)) / count;
+      draw('circle', { cx: x, cy: y + (n % 2) * 9, r: 7, fill: colors[(n + row) % 3] });
+    }
+  }
+  // Strings of lights
+  for (let y = 70; y < 350; y += 20) {
+    const w = half(y), count = Math.max(2, Math.round(w / 9));
+    for (let n = 0; n <= count; n++) {
+      const t = n / count;
+      draw('circle', { class: 'light', cx: 150 - w + 2 * w * t, cy: y + Math.sin(t * Math.PI) * 10,
+        r: 2.6, style: `animation-delay:-${Math.random() * 1.4}s` });
+    }
+  }
+  draw('polygon', { fill: '#ffd166', points: '150,8 156,26 175,26 160,37 166,55 150,44 134,55 140,37 125,26 144,26' });
+  const tree = document.getElementById('tree');
+  const button = document.getElementById('lights');
+  button.onclick = () => {
+    const on = tree.classList.toggle('lit');
+    button.textContent = on ? 'Turn off the lights' : 'Turn on the lights';
+  };
+  for (let n = 0; n < 40; n++) {
+    const flake = document.createElement('span');
+    flake.className = 'flake';
+    flake.textContent = '❄';
+    flake.style.left = Math.random() * 98 + 'vw';
+    flake.style.fontSize = 8 + Math.random() * 14 + 'px';
+    flake.style.animationDuration = 6 + Math.random() * 8 + 's';
+    flake.style.animationDelay = -Math.random() * 10 + 's';
+    document.body.appendChild(flake);
+  }
+</script>
+</body>
+</html>
