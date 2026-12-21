@@ -14,8 +14,9 @@
   p { font-size: 1.15rem; margin: 12px 0 24px; }
   #tree { display: block; width: min(90vw, 380px); margin: 0 auto 16px; }
   .light { fill: #8a8260; }
-  .lit .light { fill: #fff3a6; filter: drop-shadow(0 0 4px #ffd84d); animation: blink 1.4s ease-in-out infinite; }
-  @keyframes blink { 50% { opacity: .35; } }
+  .lit .light { fill: #fff3a6; filter: drop-shadow(0 0 4px #ffd84d);}
+  .lit .light:nth-of-type(odd), .lit.beat .light:nth-of-type(even) { opacity: 1; }
+.lit .light:nth-of-type(even), .lit.beat .light:nth-of-type(odd) { opacity: .3; }
   button { font: 700 1rem Nunito, sans-serif; background: var(--berry); color: #fff; border: 0;
            border-radius: 99px; padding: 14px 28px; cursor: pointer; }
   button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
@@ -29,7 +30,7 @@
 </head>
 <body>
 <main>
-  <svg id="tree" class="lit" viewBox="0 0 300 380" role="img" aria-label="Decorated Christmas tree"></svg>
+  <svg id="tree" viewBox="0 0 300 380" role="img" aria-label="Decorated Christmas tree"></svg>
   <h1>Merry Christmas</h1>
   <p id="message">Wishing you a warm, happy holiday with the people you love.</p>
   <button id="lights">Turn off the lights</button>
@@ -72,7 +73,6 @@
   draw('polygon', { fill: '#ffd166', points: '150,8 156,26 175,26 160,37 166,55 150,44 134,55 140,37 125,26 144,26' });
   const tree = document.getElementById('tree');
   const button = document.getElementById('lights');
-  button.onclick = () => {
     const on = tree.classList.toggle('lit');
     button.textContent = on ? 'Turn off the lights' : 'Turn on the lights';
   };
@@ -85,6 +85,43 @@
     flake.style.animationDuration = 6 + Math.random() * 8 + 's';
     flake.style.animationDelay = -Math.random() * 10 + 's';
     document.body.appendChild(flake);
+  let audio, timers = [];
+
+function stop() {
+  timers.forEach(clearTimeout); // cancel upcoming flashes
+  timers = [];
+  audio.close();                // silence the sound
+  audio = null;
+  tree.classList.remove('lit', 'beat');
+  button.textContent = 'Turn on the lights';
+}
+
+button.onclick = () => {
+  if (audio) return stop();     // already playing, so stop
+  audio = new (window.AudioContext || window.webkitAudioContext)();
+  tree.classList.add('lit');
+  button.textContent = 'Turn off the lights';
+  play();
+};
+
+function play() {
+  let delay = 0.1;              // seconds from now
+  for (const [freq, beats] of song) {
+    const tone = audio.createOscillator(), volume = audio.createGain();
+    const start = audio.currentTime + delay, length = beats * 0.3;
+    tone.type = 'triangle';
+    tone.frequency.value = freq * 2;
+    volume.gain.setValueAtTime(0.2, start);
+    volume.gain.exponentialRampToValueAtTime(0.001, start + length);
+    tone.connect(volume).connect(audio.destination);
+    tone.start(start);
+    tone.stop(start + length);
+    // swap which lights are bright when this note plays
+    timers.push(setTimeout(() => tree.classList.toggle('beat'), delay * 1000));
+    delay += length;
+  }
+  // repeat the song when it ends
+  timers.push(setTimeout(() => { timers = []; play(); }, delay * 1000));
   }
 </script>
 </body>
