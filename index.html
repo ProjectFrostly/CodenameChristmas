@@ -98,7 +98,16 @@ button.onclick = () => {
   if (music.paused) {
     music.play();
     tree.classList.add('lit');
-    flasher = setInterval(() => tree.classList.toggle('beat'), 500);
+    if (!ctx) {
+  ctx = new AudioContext();
+  analyser = ctx.createAnalyser();
+  analyser.fftSize = 256;
+  data = new Uint8Array(analyser.frequencyBinCount);
+  ctx.createMediaElementSource(music).connect(analyser);
+  analyser.connect(ctx.destination);
+}
+ctx.resume();
+listen();
     button.textContent = 'Turn off the lights';
   } else {
     stopShow();
@@ -107,7 +116,7 @@ button.onclick = () => {
 
 function stopShow() {
   music.pause();
-  clearInterval(flasher);
+  cancelAnimationFrame(flasher);
   tree.classList.remove('lit', 'beat');
   button.textContent = 'Turn on the lights';
 }
