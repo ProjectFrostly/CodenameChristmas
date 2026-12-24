@@ -79,48 +79,36 @@
     flake.style.animationDelay = -Math.random() * 10 + 's';
     document.body.appendChild(flake);
       }
+const music = new Audio('Mistletoe.mp3'); // put your MP3's file name here
+let flasher;
 
-  // Jingle Bells chorus: [note frequency, beats]
-  const C = 262, D = 294, E = 330, F = 349, G = 392;
-  const song = [[E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1.5],[D,.5],[E,4],
-    [F,1],[F,1],[F,1.5],[F,.5],[F,1],[E,1],[E,1],[E,.5],[E,.5],[G,1],[G,1],[F,1],[D,1],[C,4]];
-  let audio, timers = [];
-function stop() {
-  timers.forEach(clearTimeout); // cancel upcoming flashes
-  timers = [];
-  audio.close();                // silence the sound
-  audio = null;
+button.onclick = () => {
+  if (music.paused) {
+    music.play();
+    tree.classList.add('lit');
+    flasher = setInterval(() => tree.classList.toggle('beat'), 500);
+    button.textContent = 'Turn off the lights';
+  } else {
+    stopShow();
+  }
+};
+
+function stopShow() {
+  music.pause();
+  clearInterval(flasher);
   tree.classList.remove('lit', 'beat');
   button.textContent = 'Turn on the lights';
 }
 
-button.onclick = () => {
-  if (audio) return stop();     // already playing, so stop
-  audio = new (window.AudioContext || window.webkitAudioContext)();
-  tree.classList.add('lit');
-  button.textContent = 'Turn off the lights';
-  play();
+// stop after 60 seconds, or sooner if the song ends
+music.ontimeupdate = () => {
+  if (!music.paused && music.currentTime >= 60) {
+    stopShow();
+    music.currentTime = 0;
+  }
 };
-
-function play() {
-  let delay = 0.1;              // seconds from now
-  for (const [freq, beats] of song) {
-    const tone = audio.createOscillator(), volume = audio.createGain();
-    const start = audio.currentTime + delay, length = beats * 0.3;
-    tone.type = 'triangle';
-    tone.frequency.value = freq * 2;
-    volume.gain.setValueAtTime(0.2, start);
-    volume.gain.exponentialRampToValueAtTime(0.001, start + length);
-    tone.connect(volume).connect(audio.destination);
-    tone.start(start);
-    tone.stop(start + length);
-    // swap which lights are bright when this note plays
-    timers.push(setTimeout(() => tree.classList.toggle('beat'), delay * 1000));
-    delay += length;
-  }
-  // repeat the song when it ends
-  timers.push(setTimeout(() => { timers = []; play(); }, delay * 1000));
-  }
+music.onended = stopShow;
+  
 </script>
 </body>
 </html>
