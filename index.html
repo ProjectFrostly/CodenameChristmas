@@ -82,7 +82,18 @@
 const music = new Audio('Mistletoe.mp3'); // put your MP3's file name here
 music.volume = 0.4; // 0 is silent, 1 is full volume
   let flasher;
+let ctx, analyser, data, average = 0, lastBeat = 0;
 
+function listen() {
+  analyser.getByteFrequencyData(data);
+  const bass = data.slice(0, 8).reduce((a, b) => a + b) / 8;
+  if (bass > average * 1.1 && performance.now() - lastBeat > 300) {
+    tree.classList.toggle('beat');
+    lastBeat = performance.now();
+  }
+  average = average * 0.95 + bass * 0.05;
+  flasher = requestAnimationFrame(listen);
+}
 button.onclick = () => {
   if (music.paused) {
     music.play();
