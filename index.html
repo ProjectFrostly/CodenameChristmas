@@ -123,12 +123,14 @@ function stopShow() {
 
 // stop after 60 seconds, or sooner if the song ends
 music.ontimeupdate = () => {
-  if (!music.paused && music.currentTime >= 60) {
-    stopShow();
-    music.currentTime = 0;
+  if (!music.paused && music.currentTime >= END) {
+    music.currentTime = START;
   }
 };
-music.onended = stopShow;
+music.onended = () => {
+  music.currentTime = START;
+  music.play();
+};
   
 </script>
 </body>
